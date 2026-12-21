@@ -1,80 +1,144 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Shucker 10x10</title>
+<title>Shucker — 10×10 Abstract Strategy</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
 body{background:#f8fafc;color:#0f172a;padding:10px;display:flex;justify-content:center}
-.app{width:100%;max-width:480px;display:flex;flex-direction:column;gap:8px}
-.c{background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:10px}
-.r{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
-select,button{padding:7px 9px;border-radius:7px;border:1px solid #cbd5e1;background:#fff;font-size:13px;font-weight:600}
-.pri{background:#2563eb;color:#fff;border-color:#2563eb}
-.p{font-size:12px;font-weight:700;padding:3px 8px;border-radius:99px;background:#f1f5f9;border:1px solid #cbd5e1}
+.app{width:100%;max-width:500px;display:flex;flex-direction:column;gap:9px}
+.card{background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:10px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+select,button{padding:7px 9px;border-radius:7px;border:1px solid #cbd5e1;background:#fff;color:#0f172a;font-size:13px;font-weight:600;cursor:pointer}
+button.pri{background:#2563eb;color:#fff;border-color:#2563eb}
+.pill{font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:#f1f5f9;border:1px solid #cbd5e1}
 .st{font-size:13px;font-weight:700;color:#059669;text-align:center;padding:6px;background:#ecfdf5;border-radius:7px;border:1px solid #a7f3d0}
-.ov{color:#dc2626;background:#fef2f2;border-color:#fecaca}
+.st.ov{color:#dc2626;background:#fef2f2;border-color:#fecaca}
+.bw{display:grid;grid-template-columns:20px 1fr;gap:4px;align-items:center}
+.rk{display:grid;grid-template-rows:repeat(10,1fr);height:100%;text-align:center;font-size:11px;font-weight:700;color:#64748b}
 .bd{display:grid;grid-template-columns:repeat(10,1fr);aspect-ratio:1/1;border:2px solid #0f172a;border-radius:6px;overflow:hidden}
+.fl{display:grid;grid-template-columns:repeat(10,1fr);padding-left:24px;text-align:center;font-size:11px;font-weight:700;color:#64748b;margin-top:2px}
 .sq{position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .lt{background:var(--l,#4b5563)}.dk{background:var(--d,#1f2937)}
-.bt{border-top:2px solid #38bdf8}.bb{border-bottom:2px solid #38bdf8}
+.bt{border-top:2px solid #38bdf8;box-shadow:inset 0 2px 5px rgba(56,189,248,.6)}
+.bb{border-bottom:2px solid #38bdf8;box-shadow:inset 0 -2px 5px rgba(56,189,248,.6)}
 .sel{outline:3px solid #facc15;z-index:2}
+.lst{box-shadow:inset 0 0 0 3px rgba(250,204,21,.5)}
 .dot{width:32%;height:32%;border-radius:50%;background:#22c55e}
 .cap{position:absolute;inset:8%;border-radius:50%;border:3px solid #ef4444}
-.pc{width:80%;height:80%;pointer-events:none}
+.pc{width:82%;height:82%;pointer-events:none}
+.bg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.cb{background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;padding:8px;border-radius:7px;font-size:12px;line-height:1.35}
+.mv{max-height:115px;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;font-size:12px;font-family:monospace;background:#f8fafc;padding:7px;border-radius:7px;border:1px solid #e2e8f0}
 .hid{display:none!important}
-.it{padding:8px;border:1px solid #e2e8f0;border-radius:7px;margin-bottom:6px;background:#f8fafc;font-size:12px}
+.it{padding:9px;border:1px solid #e2e8f0;border-radius:8px;margin-bottom:7px;background:#f8fafc;font-size:12px}
 </style>
 </head>
 <body>
 <div class="app">
-  <div class="c r">
-    <select onchange="['play','gam','ply'].forEach(i=>document.getElementById(i).classList.toggle('hid',i!=this.value))">
-      <option value="play">Play Shucker</option><option value="gam">Gambits (11)</option><option value="ply">Top Players</option>
+  <div class="card row">
+    <select id="vw" onchange="sw(this.value)">
+      <option value="play">Play Shucker</option>
+      <option value="gam">Opening Gambits (11)</option>
+      <option value="ply">Top Players &amp; Archives</option>
+      <option value="rul">Pieces &amp; Rules</option>
     </select>
-    <div class="r"><span class="p" id="wp">W: 10</span><span class="p" id="bp">B: 10</span></div>
+    <div class="row"><span class="pill" id="wp">W: 10/10</span><span class="pill" id="bp">B: 10/10</span></div>
   </div>
-  <div id="play" class="app">
+  <div id="v-play" class="app">
     <div class="st" id="st">White's Turn — No formal checks!</div>
-    <div class="c"><div class="bd" id="bd"></div></div>
-    <div class="r">
-      <button onclick="rst()" style="flex:1">Reset</button>
-      <button onclick="if(!O){O=1;st.className='st ov';st.textContent='Resigned!'}" style="flex:1">Resign</button>
-      <button class="pri" onclick="cb.textContent='Shucker-fish (1550 CR): '+H.length+' plies played. Guard Emperor & keep Peasants alive!'" style="flex:1">Shucker-fish</button>
+    <div class="card">
+      <div class="bw"><div class="rk" id="rk"></div><div class="bd" id="bd"></div></div>
+      <div class="fl" id="fl"></div>
     </div>
-    <div class="c" id="cb" style="font-size:12px;background:#eff6ff;color:#1e3a8a">Peasants move 2 fwd on 1st move only & promote to Royal Guard (=RG).</div>
-    <div class="c r">
+    <div id="gBar" class="card row hid" style="background:#fefce8;border-color:#fde047">
+      <span id="gLbl" style="font-size:12px;font-weight:700">Gambit</span>
+      <div class="row"><button onclick="gStep(-1)">Prev</button><button onclick="gStep(1)">Next</button><button onclick="exitGam()">Exit</button></div>
+    </div>
+    <div class="bg">
+      <button onclick="hint()">Hint</button>
+      <button onclick="resign()">Resign</button>
+      <button onclick="rst()">Reset</button>
+      <button class="pri" onclick="rev()">Shucker-fish</button>
+    </div>
+    <div class="cb" id="cb"><b>Coach:</b> Peasants move 2 fwd on 1st move only &amp; promote to Royal Guard (=RG).</div>
+    <div class="card row">
+      <select id="md" onchange="rst()" style="flex:1"><option value="bot">Play vs Bot</option><option value="pvp">2-Player</option></select>
       <select id="bt" style="flex:1">
         <optgroup label="Beginner"><option value="0">Moler (0 CR)</option></optgroup>
         <optgroup label="Learner"><option value="350">Plowman (350 CR)</option></optgroup>
         <optgroup label="Advanced"><option value="750" selected>Vanguard (750 CR)</option></optgroup>
         <optgroup label="Highwing"><option value="1300">Highwing (1300 CR)</option></optgroup>
-        <optgroup label="Master"><option value="1560">GM Paul Clayton (1560)</option><option value="1700">Komodo (1700)</option></optgroup>
+        <optgroup label="Master">
+          <option value="1369">GM Gregory Crait (1369)</option>
+          <option value="1456">GM John Yellowstan (1456)</option>
+          <option value="1488">GM Jackson Mashimango (1488)</option>
+          <option value="1560">GM Paul Clayton (1560)</option>
+          <option value="1550">Shucker-fish (1550)</option>
+          <option value="1700">Komodo Engine (1700)</option>
+        </optgroup>
       </select>
-      <select onchange="document.documentElement.style.setProperty('--l',this.value=='w'?'#f0d9b5':'#4b5563');document.documentElement.style.setProperty('--d',this.value=='w'?'#b58863':'#1f2937')">
-        <option value="o">Midnight Obsidian</option><option value="w">Classic Wood</option>
+      <select onchange="thm(this.value)">
+        <option value="obs">Midnight Obsidian</option>
+        <option value="wood">Classic Wood</option>
+        <option value="grn">Tournament Green</option>
+        <option value="slt">Ice Slate</option>
       </select>
     </div>
+    <div class="card"><div class="mv" id="mv"></div></div>
   </div>
-  <div id="gam" class="c hid"></div>
-  <div id="ply" class="c hid"></div>
+  <div id="v-gam" class="card hid"></div>
+  <div id="v-ply" class="card hid"></div>
+  <div id="v-rul" class="card hid">
+    <div class="it"><b>Peasant (P):</b> 2 fwd 1st move only, then 1 fwd; diag capture; promotes to Royal Guard (=RG).</div>
+    <div class="it"><b>Legionary (L):</b> Orthogonal slide | <b>Catapult (C):</b> Diagonal slide | <b>Knight (N):</b> L-leap.</div>
+    <div class="it"><b>Royal Guard (RG):</b> 1–2 any dir | <b>Empress (Q):</b> Queen slide | <b>Emperor (K):</b> 1 any dir.</div>
+    <div class="it"><b>4 Sudden-Death Wins:</b> 1. Assassination (no check warnings), 2. Peasant Execution, 3. Marchoring, 4. Victory by Hock (0 Peasants loses).</div>
+  </div>
 </div>
 <script>
 const F='abcdefghij'.split(''),BR=['L','C','N','RG','K','Q','RG','N','C','L'];
-const G=["1. Emperor's Step: 1.e4 e7 2.j3 a8 3.Ci1-j2 b8 4.j4 c8 5.Cj2xe7","2. Empress's Step: 1.f4 f7 2.g3 a8 3.Qf1-j5 g8 4.a3 b8 5.Cb1-a2 c8 6.a4 d8 7.Ca2xf7","3. Catapult Invasion: 1.j4 c7 2.Ci1-j2 d7 3.Cj2xb10","4. Stonefish Defense: 1.j4 c7 2.Ci1-j2 d7 3.Cj2xb10 RGd10-c9 4.e4 Nc10-b8","5. Marchoring Gambit: 1.e4 d7 2.Nc1-d3 d6 3.e5 d6xe5 4.Nd3xe5","6. Royal Guard Flank: 1.c4 d7 2.d4 e7 3.RGd1-d2 g7 4.RGd2-f4 b8 5.Cb1-g6","7. RG Flank Declined: 1.c4 e7 2.d4 d7 3.RGd1-d2 f7 4.RGd2-f4 h7 5.Cb1-g6","8. Emperor Wing Fianchetto: 1.h3 e7 2.Ci1-h2 d7 3.Nh1-g3 c7 4.RGg1-h1","9. Empress Wing Fianchetto: 1.c3 e7 2.Cb1-c2 d7 3.Nc1-d3 f7 4.RGd1-c1","10. Double Wing Fianchetto: 1.h3 e7 2.Ci1-h2 d7 3.c3 c7 4.Cb1-c2 f7 5.Nh1-g3 g7 6.Nc1-d3","11. Catapult Catalan: 1.d4 d7 2.e4 e7 3.h3 f7 4.Ci1-h2 c7 5.Nh1-g3"];
-const P=["Komodo Engine (1700 CR) — Untouchable Engine","#1 Paul Clayton (1560 CR) — Magnus Carlsen of Shucker","Shucker-fish (1550 CR) — Post-Game Analyzer","#2 Jackson Mashimango (1488 CR) — Grandmaster","#3 John Yellowstan (1456 CR) — Grandmaster","#5 Gregory Crait (1369 CR) — Grandmaster"];
-let B=[],T='w',S=null,V=[],H=[],O=0;
+const G=[
+  {n:"1. Emperor's Step",t:"1. e4 e7 2. j3 a8 3. Ci1-j2 b8 4. j4 c8 5. Cj2xe7",m:[[8,4,6,4],[1,4,3,4],[8,9,7,9],[1,0,2,0],[9,8,8,9],[1,1,2,1],[7,9,6,9],[1,2,2,2],[8,9,3,4]]},
+  {n:"2. Empress's Step",t:"1. f4 f7 2. g3 a8 3. Qf1-j5 g8 4. a3 b8 5. Cb1-a2 c8 6. a4 d8 7. Ca2xf7",m:[[8,5,6,5],[1,5,3,5],[8,6,7,6],[1,0,2,0],[9,5,5,9],[1,6,2,6],[8,0,7,0],[1,1,2,1],[9,1,8,0],[1,2,2,2],[7,0,6,0],[1,3,2,3],[8,0,3,5]]},
+  {n:"3. The Catapult Invasion",t:"1. j4 c7 2. Ci1-j2 d7 3. Cj2xb10",m:[[8,9,6,9],[1,2,3,2],[9,8,8,9],[1,3,3,3],[8,9,0,1]]},
+  {n:"4. The Stonefish Defense",t:"1. j4 c7 2. Ci1-j2 d7 3. Cj2xb10 RGd10-c9 4. e4 Nc10-b8",m:[[8,9,6,9],[1,2,3,2],[9,8,8,9],[1,3,3,3],[8,9,0,1],[0,3,1,2],[8,4,6,4],[0,2,2,1]]},
+  {n:"5. The Marchoring Gambit",t:"1. e4 d7 2. Nc1-d3 d6 3. e5 d6xe5 4. Nd3xe5",m:[[8,4,6,4],[1,3,3,3],[9,2,7,3],[3,3,4,3],[6,4,5,4],[4,3,5,4],[7,3,5,4]]},
+  {n:"6. Royal Guard's Flank Gambit",t:"1. c4 d7 2. d4 e7 3. RGd1-d2 g7 4. RGd2-f4 b8 5. Cb1-g6",m:[[8,2,6,2],[1,3,3,3],[8,3,6,3],[1,4,3,4],[9,3,8,3],[1,6,3,6],[8,3,6,5],[1,1,2,1],[9,1,4,6]]},
+  {n:"7. Royal Guard's Flank: Declined",t:"1. c4 e7 2. d4 d7 3. RGd1-d2 f7 4. RGd2-f4 h7 5. Cb1-g6",m:[[8,2,6,2],[1,4,3,4],[8,3,6,3],[1,3,3,3],[9,3,8,3],[1,5,3,5],[8,3,6,5],[1,7,3,7],[9,1,4,6]]},
+  {n:"8. Emperor-Side Wing Fianchetto",t:"1. h3 e7 2. Ci1-h2 d7 3. Nh1-g3 c7 4. RGg1-h1",m:[[8,7,7,7],[1,4,3,4],[9,8,8,7],[1,3,3,3],[9,7,7,6],[1,2,3,2],[9,6,9,7]]},
+  {n:"9. Empress-Side Wing Fianchetto",t:"1. c3 e7 2. Cb1-c2 d7 3. Nc1-d3 f7 4. RGd1-c1",m:[[8,2,7,2],[1,4,3,4],[9,1,8,2],[1,3,3,3],[9,2,7,3],[1,5,3,5],[9,3,9,2]]},
+  {n:"10. Double Wing Fianchetto",t:"1. h3 e7 2. Ci1-h2 d7 3. c3 c7 4. Cb1-c2 f7 5. Nh1-g3 g7 6. Nc1-d3",m:[[8,7,7,7],[1,4,3,4],[9,8,8,7],[1,3,3,3],[8,2,7,2],[1,2,3,2],[9,1,8,2],[1,5,3,5],[9,7,7,6],[1,6,3,6],[9,2,7,3]]},
+  {n:"11. The Catapult Catalan",t:"1. d4 d7 2. e4 e7 3. h3 f7 4. Ci1-h2 c7 5. Nh1-g3",m:[[8,3,6,3],[1,3,3,3],[8,4,6,4],[1,4,3,4],[8,7,7,7],[1,5,3,5],[9,8,8,7],[1,2,3,2],[9,7,7,6]]}
+];
+const P=[
+  {r:"Engine #1",n:"Komodo Engine",cr:1700,t:"Untouchable Engine",d:"Record: 99.4% Win | Deep 10x10 tactical search & Hock conversion."},
+  {r:"#1 Human",n:"Paul Clayton",cr:1560,t:"The Magnus Carlsen of Shucker",d:"Rapid: 1560 CR | Blitz: 1548 CR | Signature: Double Wing Fianchetto."},
+  {r:"Engine #2",n:"Shucker-fish",cr:1550,t:"Untouchable Engine",d:"Powers post-game evaluations & Brilliant (!!) detection."},
+  {r:"#2 Human",n:"Jackson Mashimango",cr:1488,t:"Grandmaster",d:"Rapid: 1488 CR | Blitz: 1471 CR | Signature: Marchoring Gambit."},
+  {r:"#3 Human",n:"John Yellowstan",cr:1456,t:"Grandmaster",d:"Rapid: 1456 CR | Blitz: 1440 CR | Signature: Stonefish Defense."},
+  {r:"#5 Human",n:"Gregory Crait",cr:1369,t:"Grandmaster",d:"Rapid: 1369 CR | Blitz: 1352 CR | Signature: Catapult Invasion."}
+];
+let B=[],T='w',S=null,V=[],H=[],O=0,LM=null,gIdx=-1,gPly=0;
 function svg(c,t){
   const f=c=='w'?'#fff':'#111827',s=c=='w'?'#0f172a':'#f8fafc';
-  if(t=='C')return `<svg class="pc" viewBox="0 0 40 40"><rect x="7" y="27" width="26" height="5" rx="2" fill="${f}" stroke="${s}" stroke-width="2"/><circle cx="12" cy="33" r="3.5" fill="${f}" stroke="${s}" stroke-width="2"/><circle cx="28" cy="33" r="3.5" fill="${f}" stroke="${s}" stroke-width="2"/><line x1="14" y1="27" x2="29" y2="10" stroke="${s}" stroke-width="3.5"/><circle cx="30" cy="9" r="4" fill="${f}" stroke="${s}" stroke-width="2"/></svg>`;
-  return `<svg class="pc" viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" fill="${f}" stroke="${s}" stroke-width="2.2"/><text x="20" y="25" text-anchor="middle" font-size="13" font-weight="800" fill="${s}">${t}</text></svg>`;
+  const map={
+    P:`<circle cx="20" cy="13" r="5.5" fill="${f}" stroke="${s}" stroke-width="2"/><path d="M11 32c0-6 18-6 18 0z" fill="${f}" stroke="${s}" stroke-width="2"/>`,
+    L:`<path d="M11 33h18l-2-16h2v-6h-4v3h-3v-3h-4v3h-3v-3h-4v6h2z" fill="${f}" stroke="${s}" stroke-width="2"/>`,
+    C:`<rect x="7" y="27" width="26" height="5" rx="2" fill="${f}" stroke="${s}" stroke-width="2"/><circle cx="12" cy="33" r="3.5" fill="${f}" stroke="${s}" stroke-width="2"/><circle cx="28" cy="33" r="3.5" fill="${f}" stroke="${s}" stroke-width="2"/><line x1="14" y1="27" x2="29" y2="10" stroke="${s}" stroke-width="3.5"/><circle cx="30" cy="9" r="4" fill="${f}" stroke="${s}" stroke-width="2"/>`,
+    N:`<path d="M12 33h17l-2-10c3-3 3-9-2-13l-4-2-2 4-6 3 2 5 4-1-3 7z" fill="${f}" stroke="${s}" stroke-width="2"/>`,
+    RG:`<path d="M11 10h18v11c0 7-9 12-9 12s-9-5-9-12z" fill="${f}" stroke="${s}" stroke-width="2"/><text x="20" y="23" text-anchor="middle" font-size="9" font-weight="800" fill="${s}">RG</text>`,
+    Q:`<path d="M10 32h20l2-17-6 5-6-10-6 10-6-5z" fill="${f}" stroke="${s}" stroke-width="2"/>`,
+    K:`<path d="M11 32h18l2-14-11 4-11-4z" fill="${f}" stroke="${s}" stroke-width="2"/><path d="M20 6v8M16 10h8" stroke="${s}" stroke-width="2.5"/>`
+  };
+  return `<svg class="pc" viewBox="0 0 40 40">${map[t]}</svg>`;
 }
 function rst(){
   B=Array.from({length:10},()=>Array(10).fill(null));
   for(let x=0;x<10;x++){B[0][x]={c:'b',t:BR[x]};B[1][x]={c:'b',t:'P'};B[8][x]={c:'w',t:'P'};B[9][x]={c:'w',t:BR[x]};}
-  T='w';S=null;V=[];H=[];O=0;st.className='st';st.textContent="White's Turn — No formal checks!";rnd();
+  T='w';S=null;V=[];H=[];O=0;LM=null;st.className='st';st.textContent="White's Turn — No formal checks!";rnd();
 }
-const ok=(r,c)=>r>=0&&r<10&&c>=0&&c<10;
+const ok=(r,c)=>r>=0&&r<10&&c>=0&&c<10,sn=(r,c)=>F[c]+(10-r);
 function gm(r,c){
   const p=B[r][c];if(!p)return[];
   const res=[],d=p.c=='w'?-1:1,sr=p.c=='w'?8:1;
@@ -89,38 +153,60 @@ function gm(r,c){
     for(const[dr,dc]of ds)for(let s=1;s<=ms;s++){const nr=r+dr*s,nc=c+dc*s;if(!ok(nr,nc))break;if(!B[nr][nc])res.push([nr,nc]);else{if(B[nr][nc].c!=p.c)res.push([nr,nc]);break;}}
   }return res;
 }
-function mv(fr,fc,tr,tc){
-  const p=B[fr][fc];B[tr][tc]=p;B[fr][fc]=null;if(p.t=='P'&&(tr==0||tr==9))p.t='RG';
-  H.push(F[fc]+(10-fr)+'-'+F[tc]+(10-tr));S=null;V=[];
+function mv(fr,fc,tr,tc,sim){
+  const p=B[fr][fc],tg=B[tr][tc];
+  let nt=(p.t=='P'?'':p.t)+sn(fr,fc)+(tg?'x':'-')+sn(tr,tc);
+  B[tr][tc]=p;B[fr][fc]=null;if(p.t=='P'&&(tr==0||tr==9)){p.t='RG';nt+='=RG';}
+  LM={fr,fc,tr,tc};H.push(nt);S=null;V=[];
+  if(sim){rnd();return;}
   let w=0,b=0,wk=0,bk=0;
   for(let r=0;r<10;r++)for(let c=0;c<10;c++){const x=B[r][c];if(x){if(x.c=='w'&&x.t=='P')w++;if(x.c=='b'&&x.t=='P')b++;if(x.c=='w'&&x.t=='K')wk=1;if(x.c=='b'&&x.t=='K')bk=1;}}
   if(!bk||!b){O=1;st.className='st ov';st.textContent=!bk?'WHITE WINS BY ASSASSINATION!':'WHITE WINS BY HOCK!';}
   else if(!wk||!w){O=1;st.className='st ov';st.textContent=!wk?'BLACK WINS BY ASSASSINATION!':'BLACK WINS BY HOCK!';}
-  else{T=T=='w'?'b':'w';st.textContent=(T=='w'?"White's Turn":"Black's Turn");}
-  rnd();if(!O&&T=='b')setTimeout(bot,250);
+  else{T=T=='w'?'b':'w';st.textContent=(T=='w'?"White's Turn":"Black's Turn")+" — Watch Catapult lines!";}
+  rnd();if(!O&&T=='b'&&md.value=='bot')setTimeout(bot,280);
 }
 function bot(){
   if(O||T!='b')return;const cr=+bt.value,all=[];
   for(let r=0;r<10;r++)for(let c=0;c<10;c++)if(B[r][c]?.c=='b')for(const[tr,tc]of gm(r,c)){
-    const tg=B[tr][tc];all.push({fr:r,fc:c,tr,tc,sc:Math.random()*(cr<500?15:2)+(tg?(tg.t=='K'?9999:20):0)});
+    const tg=B[tr][tc];all.push({fr:r,fc:c,tr,tc,sc:Math.random()*(cr<500?15:2)+(tg?(tg.t=='K'?9999:22):0)});
   }
   all.sort((a,b)=>b.sc-a.sc);const pk=cr==0?all[Math.floor(Math.random()*all.length)]:all[0];if(pk)mv(pk.fr,pk.fc,pk.tr,pk.tc);
 }
+function loadGam(i){gIdx=i;gPly=0;sw('play');vw.value='play';gBar.classList.remove('hid');gStep(0);}
+function gStep(d){
+  gPly=Math.max(0,Math.min(G[gIdx].m.length,gPly+d));rst();
+  for(let k=0;k<gPly;k++)mv(...G[gIdx].m[k],1);
+  gLbl.textContent=`${G[gIdx].n} (${gPly}/${G[gIdx].m.length})`;
+  cb.innerHTML=`<b>Opening Line:</b> ${G[gIdx].t}`;
+}
+function exitGam(){gIdx=-1;gBar.classList.add('hid');rst();}
+function hint(){
+  if(O)return;
+  for(let r=0;r<10;r++)for(let c=0;c<10;c++)if(B[r][c]?.c==T){const m=gm(r,c);if(m.length){const x=m.find(([tr,tc])=>B[tr][tc])||m[0];cb.innerHTML=`<b>Hint:</b> Try <b>${sn(r,c)} → ${sn(x[0],x[1])}</b>`;return;}}
+}
+function resign(){if(!O){O=1;st.className='st ov';st.textContent=(T=='w'?'White':'Black')+' Resigned!';}}
+function rev(){cb.innerHTML=`<b>Shucker-fish (1550 CR):</b> Reviewed ${H.length} plies. Protect Emperor diagonals &amp; keep Peasants shielded!`; }
+function thm(t){const s=document.documentElement.style;const m={wood:['#f0d9b5','#b58863'],grn:['#eeeed2','#769656'],slt:['#dee3e6','#8ca2ad'],obs:['#4b5563','#1f2937']}[t];s.setProperty('--l',m[0]);s.setProperty('--d',m[1]);}
+function sw(v){['play','gam','ply','rul'].forEach(i=>document.getElementById('v-'+i).classList.toggle('hid',i!=v));}
 function rnd(){
   bd.innerHTML='';let w=0,b=0;
   for(let r=0;r<10;r++)for(let c=0;c<10;c++){
     const p=B[r][c];if(p?.c=='w'&&p.t=='P')w++;if(p?.c=='b'&&p.t=='P')b++;
     const sq=document.createElement('div');
-    sq.className='sq '+((r+c)%2==0?'lt':'dk')+(r==4?' bb':'')+(r==5?' bt':'')+(S&&S[0]==r&&S[1]==c?' sel':'');
+    sq.className='sq '+((r+c)%2==0?'lt':'dk')+(r==4?' bb':'')+(r==5?' bt':'')+(S&&S[0]==r&&S[1]==c?' sel':'')+(LM&&((LM.fr==r&&LM.fc==c)||(LM.tr==r&&LM.tc==c))?' lst':'');
     if(p)sq.innerHTML=svg(p.c,p.t);
     if(V.some(([vr,vc])=>vr==r&&vc==c))sq.innerHTML+=p?'<div class="cap"></div>':'<div class="dot"></div>';
-    sq.onclick=()=>{if(O)return;if(S&&V.some(([vr,vc])=>vr==r&&vc==c)){mv(S[0],S[1],r,c);return;}if(B[r][c]?.c==T){S=[r,c];V=gm(r,c);}else{S=null;V=[];}rnd();};
+    sq.onclick=()=>{if(O||gIdx>=0)return;if(S&&V.some(([vr,vc])=>vr==r&&vc==c)){mv(S[0],S[1],r,c);return;}if(B[r][c]?.c==T){S=[r,c];V=gm(r,c);}else{S=null;V=[];}rnd();};
     bd.appendChild(sq);
   }
-  wp.textContent='W: '+w;bp.textContent='B: '+b;
+  wp.textContent=`W: ${w}/10`;bp.textContent=`B: ${b}/10`;
+  mvEl=document.getElementById('mv');mvEl.innerHTML=H.map((m,i)=>`<div>${i%2==0?Math.floor(i/2+1)+'. ':''}${m}</div>`).join('');
 }
-gam.innerHTML=G.map(x=>`<div class="it">${x}</div>`).join('');
-ply.innerHTML=P.map(x=>`<div class="it">${x}</div>`).join('');
+rk.innerHTML=Array.from({length:10},(_,i)=>`<div>${10-i}</div>`).join('');
+fl.innerHTML=F.map(f=>`<div>${f}</div>`).join('');
+document.getElementById('v-gam').innerHTML=G.map((g,i)=>`<div class="it row"><div><b>${g.n}</b><div style="font-family:monospace;color:#2563eb;margin-top:2px">${g.t}</div></div><button class="pri" onclick="loadGam(${i})">Play Line</button></div>`).join('');
+document.getElementById('v-ply').innerHTML=P.map(p=>`<div class="it"><div class="row"><b>${p.r} — ${p.n}</b><span class="pill">${p.cr} CR</span></div><div style="color:#2563eb;font-weight:700;margin-top:2px">${p.t}</div><div style="color:#475569;margin-top:3px">${p.d}</div></div>`).join('');
 rst();
 </script>
 </body>
