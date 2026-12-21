@@ -40,7 +40,6 @@ button.pri{background:#2563eb;color:#fff;border-color:#2563eb}
     <select id="vw" onchange="sw(this.value)">
       <option value="play">Play Shucker</option>
       <option value="gam">Opening Gambits (11)</option>
-      <option value="ply">Top Players &amp; Archives</option>
       <option value="rul">Pieces &amp; Rules</option>
     </select>
     <div class="row"><span class="pill" id="wp">W: 10/10</span><span class="pill" id="bp">B: 10/10</span></div>
@@ -70,10 +69,6 @@ button.pri{background:#2563eb;color:#fff;border-color:#2563eb}
         <optgroup label="Advanced"><option value="750" selected>Vanguard (750 CR)</option></optgroup>
         <optgroup label="Highwing"><option value="1300">Highwing (1300 CR)</option></optgroup>
         <optgroup label="Master">
-          <option value="1369">GM Gregory Crait (1369)</option>
-          <option value="1456">GM John Yellowstan (1456)</option>
-          <option value="1488">GM Jackson Mashimango (1488)</option>
-          <option value="1560">GM Paul Clayton (1560)</option>
           <option value="1550">Shucker-fish (1550)</option>
           <option value="1700">Komodo Engine (1700)</option>
         </optgroup>
@@ -88,7 +83,6 @@ button.pri{background:#2563eb;color:#fff;border-color:#2563eb}
     <div class="card"><div class="mv" id="mv"></div></div>
   </div>
   <div id="v-gam" class="card hid"></div>
-  <div id="v-ply" class="card hid"></div>
   <div id="v-rul" class="card hid">
     <div class="it"><b>Peasant (P):</b> 2 fwd 1st move only, then 1 fwd; diag capture; promotes to Royal Guard (=RG).</div>
     <div class="it"><b>Legionary (L):</b> Orthogonal slide | <b>Catapult (C):</b> Diagonal slide | <b>Knight (N):</b> L-leap.</div>
@@ -96,7 +90,6 @@ button.pri{background:#2563eb;color:#fff;border-color:#2563eb}
     <div class="it"><b>4 Sudden-Death Wins:</b> 1. Assassination (no check warnings), 2. Peasant Execution, 3. Marchoring, 4. Victory by Hock (0 Peasants loses).</div>
   </div>
 </div>
-
 <script>
 const F='abcdefghij'.split(''),BR=['L','C','N','RG','K','Q','RG','N','C','L'];
 const G=[
@@ -111,14 +104,6 @@ const G=[
   {n:"9. Empress-Side Wing Fianchetto",t:"1. c3 e7 2. Cb1-c2 d7 3. Nc1-d3 f7 4. RGd1-c1",m:[[8,2,7,2],[1,4,3,4],[9,1,8,2],[1,3,3,3],[9,2,7,3],[1,5,3,5],[9,3,9,2]]},
   {n:"10. Double Wing Fianchetto",t:"1. h3 e7 2. Ci1-h2 d7 3. c3 c7 4. Cb1-c2 f7 5. Nh1-g3 g7 6. Nc1-d3",m:[[8,7,7,7],[1,4,3,4],[9,8,8,7],[1,3,3,3],[8,2,7,2],[1,2,3,2],[9,1,8,2],[1,5,3,5],[9,7,7,6],[1,6,3,6],[9,2,7,3]]},
   {n:"11. The Catapult Catalan",t:"1. d4 d7 2. e4 e7 3. h3 f7 4. Ci1-h2 c7 5. Nh1-g3",m:[[8,3,6,3],[1,3,3,3],[8,4,6,4],[1,4,3,4],[8,7,7,7],[1,5,3,5],[9,8,8,7],[1,2,3,2],[9,7,7,6]]}
-];
-const P=[
-  {r:"Engine #1",n:"Komodo Engine",cr:1700,t:"Untouchable Engine",d:"Record: 99.4% Win | Deep 10x10 tactical search & Hock conversion."},
-  {r:"#1 Human",n:"Paul Clayton",cr:1560,t:"The Magnus Carlsen of Shucker",d:"Rapid: 1560 CR | Blitz: 1548 CR | Signature: Double Wing Fianchetto."},
-  {r:"Engine #2",n:"Shucker-fish",cr:1550,t:"Untouchable Engine",d:"Powers post-game evaluations & Brilliant (!!) detection."},
-  {r:"#2 Human",n:"Jackson Mashimango",cr:1488,t:"Grandmaster",d:"Rapid: 1488 CR | Blitz: 1471 CR | Signature: Marchoring Gambit."},
-  {r:"#3 Human",n:"John Yellowstan",cr:1456,t:"Grandmaster",d:"Rapid: 1456 CR | Blitz: 1440 CR | Signature: Stonefish Defense."},
-  {r:"#5 Human",n:"Gregory Crait",cr:1369,t:"Grandmaster",d:"Rapid: 1369 CR | Blitz: 1352 CR | Signature: Catapult Invasion."}
 ];
 let B=[],T='w',S=null,V=[],H=[],O=0,LM=null,gIdx=-1,gPly=0;
 function svg(c,t){
@@ -183,7 +168,7 @@ function hint(){
 function resign(){if(!O){O=1;st.className='st ov';st.textContent=(T=='w'?'White':'Black')+' Resigned!';}}
 function rev(){cb.innerHTML=`<b>Shucker-fish (1550 CR):</b> Reviewed ${H.length} plies. Protect Emperor diagonals &amp; keep Peasants shielded!`; }
 function thm(t){const s=document.documentElement.style;const m={wood:['#f0d9b5','#b58863'],grn:['#eeeed2','#769656'],slt:['#dee3e6','#8ca2ad'],obs:['#4b5563','#1f2937']}[t];s.setProperty('--l',m[0]);s.setProperty('--d',m[1]);}
-function sw(v){['play','gam','ply','rul'].forEach(i=>document.getElementById('v-'+i).classList.toggle('hid',i!=v));}
+function sw(v){['play','gam','rul'].forEach(i=>document.getElementById('v-'+i).classList.toggle('hid',i!=v));}
 function rnd(){
   bd.innerHTML='';let w=0,b=0;
   for(let r=0;r<10;r++)for(let c=0;c<10;c++){
@@ -201,9 +186,7 @@ function rnd(){
 rk.innerHTML=Array.from({length:10},(_,i)=>`<div>${10-i}</div>`).join('');
 fl.innerHTML=F.map(f=>`<div>${f}</div>`).join('');
 document.getElementById('v-gam').innerHTML=G.map((g,i)=>`<div class="it row"><div><b>${g.n}</b><div style="font-family:monospace;color:#2563eb;margin-top:2px">${g.t}</div></div><button class="pri" onclick="loadGam(${i})">Play Line</button></div>`).join('');
-document.getElementById('v-ply').innerHTML=P.map(p=>`<div class="it"><div class="row"><b>${p.r} — ${p.n}</b><span class="pill">${p.cr} CR</span></div><div style="color:#2563eb;font-weight:700;margin-top:2px">${p.t}</div><div style="color:#475569;margin-top:3px">${p.d}</div></div>`).join('');
 rst();
 </script>
 </body>
 </html>
-
