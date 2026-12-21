@@ -16,16 +16,16 @@ button.pri{background:#2563eb;color:#fff;border-color:#2563eb}
 .st.ov{color:#dc2626;background:#fef2f2;border-color:#fecaca}
 .bw{display:grid;grid-template-columns:20px 1fr;gap:4px;align-items:center}
 .rk{display:grid;grid-template-rows:repeat(10,1fr);height:100%;text-align:center;font-size:11px;font-weight:700;color:#64748b}
-.bd{display:grid;grid-template-columns:repeat(10,1fr);aspect-ratio:1/1;border:2px solid #0f172a;border-radius:6px;overflow:hidden}
+.bd{display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(10,1fr);width:100%;aspect-ratio:1/1;border:2px solid #0f172a;border-radius:6px;overflow:hidden}
 .fl{display:grid;grid-template-columns:repeat(10,1fr);padding-left:24px;text-align:center;font-size:11px;font-weight:700;color:#64748b;margin-top:2px}
-.sq{position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.sq{position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;min-width:0;min-height:0}
 .lt{background:var(--l,#4b5563)}.dk{background:var(--d,#1f2937)}
-.bt{border-top:2px solid #38bdf8;box-shadow:inset 0 2px 5px rgba(56,189,248,.6)}
-.bb{border-bottom:2px solid #38bdf8;box-shadow:inset 0 -2px 5px rgba(56,189,248,.6)}
-.sel{outline:3px solid #facc15;z-index:2}
+.bb{border-bottom:2px solid #38bdf8;box-shadow:0 1px 6px rgba(56,189,248,.85);z-index:1}
+.bt{border-top:1px solid rgba(56,189,248,.35)}
+.sel{outline:3px solid #facc15;outline-offset:-3px;z-index:2}
 .lst{box-shadow:inset 0 0 0 3px rgba(250,204,21,.5)}
-.dot{width:32%;height:32%;border-radius:50%;background:#22c55e}
-.cap{position:absolute;inset:8%;border-radius:50%;border:3px solid #ef4444}
+.dot{width:12px;height:12px;border-radius:50%;background:#22c55e;flex-shrink:0}
+.cap{position:absolute;inset:8%;border-radius:50%;border:3px solid #ef4444;pointer-events:none}
 .pc{width:82%;height:82%;pointer-events:none}
 .bg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .cb{background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;padding:8px;border-radius:7px;font-size:12px;line-height:1.35}
@@ -96,6 +96,7 @@ button.pri{background:#2563eb;color:#fff;border-color:#2563eb}
     <div class="it"><b>4 Sudden-Death Wins:</b> 1. Assassination (no check warnings), 2. Peasant Execution, 3. Marchoring, 4. Victory by Hock (0 Peasants loses).</div>
   </div>
 </div>
+
 <script>
 const F='abcdefghij'.split(''),BR=['L','C','N','RG','K','Q','RG','N','C','L'];
 const G=[
@@ -121,17 +122,11 @@ const P=[
 ];
 let B=[],T='w',S=null,V=[],H=[],O=0,LM=null,gIdx=-1,gPly=0;
 function svg(c,t){
-  const f=c=='w'?'#fff':'#111827',s=c=='w'?'#0f172a':'#f8fafc';
-  const map={
-    P:`<circle cx="20" cy="13" r="5.5" fill="${f}" stroke="${s}" stroke-width="2"/><path d="M11 32c0-6 18-6 18 0z" fill="${f}" stroke="${s}" stroke-width="2"/>`,
-    L:`<path d="M11 33h18l-2-16h2v-6h-4v3h-3v-3h-4v3h-3v-3h-4v6h2z" fill="${f}" stroke="${s}" stroke-width="2"/>`,
-    C:`<rect x="7" y="27" width="26" height="5" rx="2" fill="${f}" stroke="${s}" stroke-width="2"/><circle cx="12" cy="33" r="3.5" fill="${f}" stroke="${s}" stroke-width="2"/><circle cx="28" cy="33" r="3.5" fill="${f}" stroke="${s}" stroke-width="2"/><line x1="14" y1="27" x2="29" y2="10" stroke="${s}" stroke-width="3.5"/><circle cx="30" cy="9" r="4" fill="${f}" stroke="${s}" stroke-width="2"/>`,
-    N:`<path d="M12 33h17l-2-10c3-3 3-9-2-13l-4-2-2 4-6 3 2 5 4-1-3 7z" fill="${f}" stroke="${s}" stroke-width="2"/>`,
-    RG:`<path d="M11 10h18v11c0 7-9 12-9 12s-9-5-9-12z" fill="${f}" stroke="${s}" stroke-width="2"/><text x="20" y="23" text-anchor="middle" font-size="9" font-weight="800" fill="${s}">RG</text>`,
-    Q:`<path d="M10 32h20l2-17-6 5-6-10-6 10-6-5z" fill="${f}" stroke="${s}" stroke-width="2"/>`,
-    K:`<path d="M11 32h18l2-14-11 4-11-4z" fill="${f}" stroke="${s}" stroke-width="2"/><path d="M20 6v8M16 10h8" stroke="${s}" stroke-width="2.5"/>`
-  };
-  return `<svg class="pc" viewBox="0 0 40 40">${map[t]}</svg>`;
+  const f=c=='w'?'#ffffff':'#111827',s=c=='w'?'#0f172a':'#f8fafc';
+  if(t=='C')return `<svg class="pc" viewBox="0 0 40 40"><rect x="7" y="27" width="26" height="5" rx="2" fill="${f}" stroke="${s}" stroke-width="2"/><circle cx="12" cy="33" r="3.5" fill="${f}" stroke="${s}" stroke-width="2"/><circle cx="28" cy="33" r="3.5" fill="${f}" stroke="${s}" stroke-width="2"/><line x1="14" y1="27" x2="29" y2="10" stroke="${s}" stroke-width="3.5" stroke-linecap="round"/><circle cx="30" cy="9" r="4" fill="${f}" stroke="${s}" stroke-width="2"/></svg>`;
+  if(t=='RG')return `<svg class="pc" viewBox="0 0 40 40"><path d="M10 8h20v12c0 8-10 14-10 14S10 28 10 20z" fill="${f}" stroke="${s}" stroke-width="2.2"/><path d="M20 12v14M14 18h12" stroke="${s}" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+  const g={P:'♟',L:'♜',N:'♞',Q:'♛',K:'♚'}[t];
+  return `<svg class="pc" viewBox="0 0 40 40"><text x="20" y="31" text-anchor="middle" font-size="30" fill="${f}" stroke="${s}" stroke-width="1.6" paint-order="stroke">${g}</text></svg>`;
 }
 function rst(){
   B=Array.from({length:10},()=>Array(10).fill(null));
@@ -201,7 +196,7 @@ function rnd(){
     bd.appendChild(sq);
   }
   wp.textContent=`W: ${w}/10`;bp.textContent=`B: ${b}/10`;
-  mvEl=document.getElementById('mv');mvEl.innerHTML=H.map((m,i)=>`<div>${i%2==0?Math.floor(i/2+1)+'. ':''}${m}</div>`).join('');
+  document.getElementById('mv').innerHTML=H.map((m,i)=>`<div>${i%2==0?Math.floor(i/2+1)+'. ':''}${m}</div>`).join('');
 }
 rk.innerHTML=Array.from({length:10},(_,i)=>`<div>${10-i}</div>`).join('');
 fl.innerHTML=F.map(f=>`<div>${f}</div>`).join('');
@@ -211,3 +206,4 @@ rst();
 </script>
 </body>
 </html>
+
